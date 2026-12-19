@@ -62,7 +62,6 @@ async function show(m, myRun) {
   const name = m.human ? "You" : NAMES[m.side];
   li.innerHTML = `<span class="who">${name}${m.type === "offer" ? `, offer ${m.k + 1}` : ""}</span>${esc(text)}`;
   $("#talk").append(li);
-  li.scrollIntoView({ block: "nearest", behavior: "smooth" });
   const th = thought(m, sc, key);
   if (th) { thoughts[m.side] = th; $(`#card-${m.side} .thinking p`).textContent = th; }
   drawChart();

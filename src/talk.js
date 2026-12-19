@@ -60,7 +60,7 @@ export function line(m, sc, strategyKey) {
   if (!buyer && gainedTerms.length) parts.push(`I'll include ${listTerms(gainedTerms, sc)}, but that's reflected in the price: ${p}.`);
   else if (buyer && droppedTerms.length) parts.push(`I can drop the ${listTerms(droppedTerms, sc)}. ${p}${terms ? `, still including ${terms}` : ""}.`);
   else if (buyer && gainedTerms.length) parts.push(`Fine, add the ${listTerms(gainedTerms, sc)} as well. ${p}.`);
-  else parts.push(m.final ? `This is my final offer: ${p}${terms ? `, including ${terms}` : ""}.` : `${p}${terms && buyer ? `, including ${terms}` : ""}.`);
+  else parts.push(m.final ? `This is my final offer: ${p}${terms ? `, including ${terms}` : ""}.` : `${p}${terms && buyer && m.k % 3 === 0 ? `, same extras` : ""}.`);
   if (m.bluff) parts.push("Okay, one last stretch.");
   return parts.join(" ");
 }
