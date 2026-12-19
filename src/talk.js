@@ -33,7 +33,7 @@ const FLAVOR = {
       `The owners are asking ${p}. I'll be straight with you: comparables went for ${comps}, but those were lower floors.`],
     buyerOpen: (p, terms) => [`It's a lovely unit. I'm a cash buyer and I can move quickly, so let's find a number. I can do ${p}${terms}.`,
       `I like it, but the asking price is ambitious for this market. My offer is ${p}${terms}.`],
-    close: ["I'll ask the agent to draw up Form F tomorrow.", "Send me the Form F and I'll have the deposit cheque ready.", "Let's get it to the trustee office."],
+    close: { seller: ["I'll ask the agent to draw up Form F tomorrow.", "Let's get it to the trustee office."], buyer: ["Send me the Form F and I'll have the deposit cheque ready.", "I'll bring the 10% cheque when we sign Form F."] },
   },
   car: {
     sellerWhy: ["it's GCC spec with full agency service history", "it's one owner, no accidents, and still under the factory warranty",
@@ -43,7 +43,7 @@ const FLAVOR = {
     sellerOpen: (p, comps) => [`It's a clean car. I'm asking ${p}, and honestly that's fair: similar ones have gone for ${comps}.`,
       `I'm asking ${p}. You won't find a cleaner one; the others you've seen at ${comps} have more on the clock.`],
     buyerOpen: (p, terms) => [`Nice car. I'm ready to buy today, cash. ${p}${terms}.`, `It drives well. But I've done my homework, and I'm at ${p}${terms}.`],
-    close: ["Let's do the RTA transfer this afternoon.", "I'll bring the cash and we can do the transfer at Tasjeel."],
+    close: { seller: ["Let's do the RTA transfer this afternoon.", "Bring it to Tasjeel and we'll do the transfer."], buyer: ["I'll bring the cash and we can do the transfer at Tasjeel.", "Let's do the RTA transfer this afternoon."] },
   },
   supplier: {
     sellerWhy: ["our technicians reach site within hours in August, when it actually matters", "that price covers quarterly preventive maintenance on all 40 villas",
@@ -53,7 +53,7 @@ const FLAVOR = {
     sellerOpen: (p, comps) => [`For 40 villas, full year, our price is ${p}. Contracts of this size in the area run ${comps}.`,
       `Our proposal is ${p}. That's in line with the market, ${comps}, with a better response time.`],
     buyerOpen: (p, terms) => [`Thanks for the proposal. Our budget is ${p}${terms}.`, `We'd like to work with you, but we're at ${p}${terms}.`],
-    close: ["Send the contract over and we'll sign this week.", "I'll get procurement to issue the PO on Sunday."],
+    close: { seller: ["I'll send the contract over today.", "I'll have the contract with you by tomorrow."], buyer: ["Send the contract over and we'll sign this week.", "I'll get procurement to issue the PO on Sunday."] },
   },
 };
 
@@ -85,9 +85,9 @@ export function line(m, sc, strategyKey, mem = {}) {
 
   if (m.type === "accept") {
     return pick(mem, [
-      `Okay. ${p}${extrasOf(o)}. We have a deal. ${pick(mem, F.close)}`,
-      `You know what, ${short(o.price)} works. Deal. ${pick(mem, F.close)}`,
-      `Fine. ${p}${extrasOf(o)}, done. ${pick(mem, F.close)}`,
+      `Okay. ${p}${extrasOf(o)}. We have a deal. ${pick(mem, F.close[m.side])}`,
+      `You know what, ${short(o.price)} works. Deal. ${pick(mem, F.close[m.side])}`,
+      `Fine. ${p}${extrasOf(o)}, done. ${pick(mem, F.close[m.side])}`,
     ]);
   }
   if (m.type === "walk") {
