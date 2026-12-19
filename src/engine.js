@@ -7,10 +7,10 @@ import { rng } from "./rng.js";
 export const DEALS = {
   apartment: {
     title: "2-bed apartment, Seafront Residences, Dubai Marina",
-    step: 5000,
+    step: 25000,
     short: "Marina apartment",
     list: 1_450_000,
-    comps: [1_380_000, 1_410_000, 1_475_000],
+    comps: [1_350_000, 1_400_000, 1_450_000],
     terms: [
       { id: "parking", say: "the second parking space", short: "2nd parking space", label: "second parking space", b: 40_000, s: 22_000 },
       { id: "furnished", say: "the furniture", short: "Furnished", label: "fully furnished", b: 55_000, s: 30_000 },
@@ -20,10 +20,10 @@ export const DEALS = {
   },
   car: {
     title: "2023 Land Cruiser GXR, 28,000 km",
-    step: 1000,
+    step: 5000,
     short: "Land Cruiser",
     list: 285_000,
-    comps: [268_000, 274_000, 289_000],
+    comps: [265_000, 275_000, 290_000],
     terms: [
       { id: "warranty", say: "the extended warranty", short: "Extended warranty", label: "2-year extended warranty", b: 9_000, s: 4_000 },
       { id: "service", say: "the service package", short: "Service package", label: "3-year service package", b: 6_000, s: 2_500 },
@@ -33,10 +33,10 @@ export const DEALS = {
   },
   supplier: {
     title: "12-month AC maintenance contract, 40 villas",
-    step: 5000,
+    step: 10000,
     short: "AC maintenance contract",
     list: 480_000,
-    comps: [445_000, 460_000, 505_000],
+    comps: [440_000, 460_000, 500_000],
     terms: [
       { id: "sla", say: "the 4-hour response", short: "4-hour response", label: "4-hour emergency response", b: 45_000, s: 20_000 },
       { id: "parts", say: "the spare parts", short: "Spare parts", label: "spare parts included", b: 60_000, s: 42_000 },
@@ -162,10 +162,11 @@ export class Negotiator {
     const premium = this.side === "seller" && this.st.bundle === "logroll" ? 0.6 * Math.max(0, val(this.sc, terms, "s")) * (1 - x * 0.5) : 0;
     let price = this.side === "buyer" ? this.sc.buyerMax + val(this.sc, terms, "b") - tgt : this.sc.sellerMin + val(this.sc, terms, "s") + tgt + premium;
     // people quote round numbers; near the end, careful negotiators switch to a precise one ("it's exactly where my numbers stop")
-    const precise = (this.st.bundle === "logroll") && k >= this.sc.rounds - 2;
-    const step = precise ? 500 : this.sc.step;
-    // round in my own favour, so rounding can never push me past my limit
-    price = this.side === "buyer" ? Math.floor(price / step) * step : Math.ceil(price / step) * step;
+    const step = this.sc.step; // everyone talks in round numbers
+    // round to the nearest round number, but never past my own limit
+    price = Math.round(price / step) * step;
+    if (utility[this.side](this.sc, { price, terms }) < 0) price = this.side === "buyer" ? Math.floor((price - 1) / step) * step + (price % step === 0 ? 0 : 0) : Math.ceil((price + 1) / step) * step;
+    while (utility[this.side](this.sc, { price, terms }) < 0) price += this.side === "buyer" ? -step : step;
     // never go backwards on price (reneging); the referee checks this too
     const prev = this.offers[this.offers.length - 1];
     if (prev && sameTerms(prev.terms, terms)) price = this.side === "buyer" ? Math.max(price, prev.price) : Math.min(price, prev.price);

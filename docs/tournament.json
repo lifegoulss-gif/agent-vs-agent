@@ -1,49 +1,49 @@
 {
   "games": 22050,
   "fouls": 0,
-  "seconds": 0.654,
+  "seconds": 0.727,
   "leaderboard": [
     {
       "strategy": "Holds firm",
       "keeps": 51.3,
-      "creates": 82.7,
-      "closes": 99.6
+      "creates": 82.9,
+      "closes": 98.7
     },
     {
       "strategy": "Bluffer",
-      "keeps": 49.9,
-      "creates": 86.7,
-      "closes": 99.6
+      "keeps": 50.6,
+      "creates": 86.8,
+      "closes": 98.6
+    },
+    {
+      "strategy": "Deal-maker",
+      "keeps": 48.4,
+      "creates": 97.7,
+      "closes": 98.9
     },
     {
       "strategy": "Mirror",
       "keeps": 48,
-      "creates": 85.1,
-      "closes": 97
-    },
-    {
-      "strategy": "Deal-maker",
-      "keeps": 47.6,
-      "creates": 98.6,
-      "closes": 99.8
+      "creates": 85.8,
+      "closes": 96.7
     },
     {
       "strategy": "Reads the room",
-      "keeps": 45.6,
-      "creates": 98.6,
-      "closes": 99.8
+      "keeps": 45.4,
+      "creates": 97.8,
+      "closes": 98.9
     },
     {
       "strategy": "Fair",
-      "keeps": 41.7,
-      "creates": 90.1,
-      "closes": 99.3
+      "keeps": 41.2,
+      "creates": 89.6,
+      "closes": 98.5
     },
     {
       "strategy": "Eager",
-      "keeps": 31.8,
-      "creates": 90.1,
-      "closes": 99.3
+      "keeps": 30.2,
+      "creates": 89.7,
+      "closes": 98.5
     }
   ]
 }

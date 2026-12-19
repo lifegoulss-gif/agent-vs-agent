@@ -116,7 +116,8 @@ export function line(m, sc, strategyKey, mem = {}) {
 
   // 1. react to what they just did
   if (theyMoved === 0) {
-    parts.push(pick(mem, ["You haven't moved since your last number.", "That's the same number as before.", "I moved last time and you didn't."]));
+    parts.push(pick(mem, myLastMove > 0 || myMove > 0 ? ["You haven't moved since your last number.", "I moved last time and you didn't.", "Same number again?"]
+      : ["You haven't moved since your last number.", "That's the same number as before.", "Same number again?", "We're both standing still."]));
   } else if (theyMoved != null && theyMoved > sc.list * 0.02) {
     parts.push(pick(mem, ["Okay, that's a real move. Thank you.", "Now we're getting somewhere.", "I appreciate that.", "Good. That helps.", "That's more like it.", "Right, we're closer."]));
   } else if (theyMoved != null && theyMoved > 0 && theyMoved <= sc.list * 0.006) {
@@ -148,7 +149,14 @@ export function line(m, sc, strategyKey, mem = {}) {
   // 4. the offer itself
   const nearMid = theirs && Math.abs(o.price - (m.prev.price + theirs.price) / 2) < sc.list * 0.004;
   const precise = o.price % sc.step !== 0;
-  if (myMove === 0 && !gained.length && !dropped.length) {
+  const crossedS = !buyer && theirs && theirs.terms.length > o.terms.length && o.price < theirs.price;
+  const crossedB = buyer && theirs && o.terms.length > theirs.terms.length && o.price > theirs.price;
+  if (crossedS) {
+    parts.push(pick(mem, [`Without the extras, I can do ${p}. With all of them, ${short(theirs.price)} doesn't work for me.`,
+      `Take the extras out and it's ${p}. They cost me real money.`]));
+  } else if (crossedB) {
+    parts.push(pick(mem, [`I'll pay ${p}, but at that price I want the extras in.`, `${p}, extras included. That's the deal I can sign.`]));
+  } else if (myMove === 0 && !gained.length && !dropped.length) {
     parts.push(theyMoved === 0 || st.mirror
       ? pick(mem, [`I'm not going to bid against myself. I'm at ${short(o.price)}.`, `I'm staying at ${short(o.price)} until I see something from you.`])
       : pick(mem, [`I'm holding at ${short(o.price)}.`, `${short(o.price)} is still my number.`]));
@@ -176,14 +184,14 @@ export function line(m, sc, strategyKey, mem = {}) {
   }
   if (m.bluff) parts.push("I know I said final. This really is it.");
   // when the two offers carry different extras, the prices aren't comparable: say what this number includes
-  const differs = theirs && (theirs.terms.length !== o.terms.length || theirs.terms.some((t) => !o.terms.includes(t)));
+  const differs = !crossedS && !crossedB && theirs && (theirs.terms.length !== o.terms.length || theirs.terms.some((t) => !o.terms.includes(t)));
   const mentioned = gained.length || dropped.length;
   mem.stated ||= {};
   const saidAlready = o.terms.length && parts.join(" ").includes(listTerms(o.terms.slice(0, 1), sc));
   if (differs && !mentioned && !saidAlready && !(mem.stated[m.side] >= m.k - 2)) {
     mem.stated[m.side] = m.k;
     const last = parts.length - 1;
-    const tail = o.terms.length ? ` That's with ${listTerms(o.terms, sc)}.` : " That's for the unit as it is, no extras.";
+    const tail = o.terms.length ? (o.terms.length === sc.terms.length ? " That's with all the extras." : ` That's with ${listTerms(o.terms, sc)}.`) : " That's for the unit as it is, no extras.";
     parts[last] = parts[last] + (sc.kind === "apartment" ? tail : tail.replace("the unit", sc.kind === "car" ? "the car" : "the contract"));
   }
   return parts.join(" ");
@@ -202,7 +210,31 @@ export function thought(m, sc, strategyKey) {
 }
 
 /** For speech: say money the way people do ("1.45 million dirhams"), not "A-E-D". */
+const UNITS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
+  "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+function words(n) {
+  if (n < 20) return UNITS[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? `-${UNITS[n % 10]}` : "");
+  return `${UNITS[Math.floor(n / 100)]} hundred${n % 100 ? ` and ${words(n % 100)}` : ""}`;
+}
+/** 1,250,000 -> "one million, two hundred and fifty thousand"; 1,500,000 -> "one and a half million" */
+export function spokenAmount(n) {
+  const m = Math.floor(n / 1e6), k = Math.round((n % 1e6) / 1000);
+  if (m && k === 500) return `${words(m)} and a half million`;
+  if (m && !k) return `${words(m)} million`;
+  if (m) return `${words(m)} million, ${words(k)} thousand`;
+  return `${words(k)} thousand`;
+}
+
 export function forSpeech(text) {
+  return text
+    .replace(/AED ([\d.]+) million/g, (_, x) => `${spokenAmount(Math.round(+x * 1e6))} dirhams`)
+    .replace(/AED ([\d,]+)/g, (_, x) => `${spokenAmount(+x.replace(/,/g, ""))} dirhams`)
+    .replace(/(?<![\d,])(\d\.\d{1,3})(?=[?.\s,]|$)/g, (_, x) => spokenAmount(Math.round(+x * 1e6)))
+    .replace(/\b(\d+)k\b/g, (_, x) => spokenAmount(+x * 1000));
+}
+function _unused(text) {
   return text
     .replace(/AED ([\d.]+) million/g, "$1 million dirhams")
     .replace(/AED ([\d,]+)/g, (_, n) => `${n} dirhams`)
