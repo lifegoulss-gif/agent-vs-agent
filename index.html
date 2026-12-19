@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent vs Agent: two AI negotiators, one deal</title>
+<meta name="description" content="Watch a buyer agent and a seller agent negotiate a Dubai deal with private budgets, or take one side yourself.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500;62..125,700;62..125,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="title">
+    <h1>Agent vs Agent</h1>
+    <p>Two AI negotiators with private limits try to close one deal. Neither knows how far the other will go.</p>
+  </div>
+  <nav class="views" aria-label="View">
+    <button data-view="table" aria-pressed="true">Negotiation</button>
+    <button data-view="tournament" aria-pressed="false">Tournament</button>
+  </nav>
+</header>
+
+<section id="view-table">
+  <form class="setup" id="setup">
+    <fieldset class="deal">
+      <legend>The deal</legend>
+      <label><input type="radio" name="deal" value="apartment" checked> Marina apartment</label>
+      <label><input type="radio" name="deal" value="car"> Land Cruiser</label>
+      <label><input type="radio" name="deal" value="supplier"> AC contract</label>
+    </fieldset>
+    <label class="field">Maya, the buyer
+      <select id="buyer-strategy"></select></label>
+    <label class="field">Karim, the seller
+      <select id="seller-strategy"></select></label>
+    <label class="field">You
+      <select id="mode">
+        <option value="watch">Watch</option>
+        <option value="buyer">Play as the buyer</option>
+        <option value="seller">Play as the seller</option>
+      </select></label>
+    <div class="actions">
+      <button type="submit" class="go" id="go">Start</button>
+      <button type="button" id="shuffle" title="Same strategies, different private limits">New limits</button>
+      <label class="check"><input type="checkbox" id="voice"> Voices</label>
+    </div>
+  </form>
+
+  <main class="table">
+    <aside class="side buyer" id="card-buyer" aria-label="Buyer"></aside>
+    <section class="centre">
+      <h2 id="deal-title"></h2>
+      <div class="chart-wrap"><svg id="chart" role="img" aria-label="Offers over time"></svg></div>
+      <div id="score" class="score" hidden></div>
+      <form id="you" class="you" hidden>
+        <p id="you-prompt"></p>
+        <div class="you-row">
+          <label>Your offer, AED <input id="you-price" inputmode="numeric" autocomplete="off"></label>
+          <div id="you-terms" class="you-terms"></div>
+        </div>
+        <div class="you-row">
+          <button type="submit" class="go">Make offer</button>
+          <button type="button" id="you-accept">Accept their offer</button>
+          <button type="button" id="you-walk">Walk away</button>
+        </div>
+        <p id="you-err" class="err" role="alert"></p>
+      </form>
+      <ol id="talk" class="talk" aria-live="polite"></ol>
+    </section>
+    <aside class="side seller" id="card-seller" aria-label="Seller"></aside>
+  </main>
+</section>
+
+<section id="view-tournament" hidden>
+  <div class="tour-head">
+    <h2>Which strategy wins?</h2>
+    <p>Every strategy plays every other, from both seats, across <span id="t-n">450</span> deals with random private limits. Cells show the buyer's share of the value they created together.</p>
+    <div class="tour-metric" role="group" aria-label="Metric">
+      <button data-metric="share" aria-pressed="true">Buyer's share</button>
+      <button data-metric="eff" aria-pressed="false">Value created</button>
+      <button data-metric="deal" aria-pressed="false">Deals closed</button>
+    </div>
+  </div>
+  <div class="tour-body">
+    <div id="matrix" class="matrix"></div>
+    <div id="leader" class="leader"></div>
+  </div>
+</section>
+
+<footer class="foot">
+  <span>Every person, price and offer here is simulated.</span>
+  <a href="https://github.com/lifegoulss-gif/agent-vs-agent">How it works</a>
+</footer>
+<script type="module" src="src/ui.js"></script>
+</body>
+</html>

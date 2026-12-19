@@ -1,0 +1,81 @@
+# Agent vs Agent
+
+**Two AI negotiators, a buyer and a seller, each with a private limit, try to close one deal while you watch.** They bargain over price *and* extras (parking, furnishing, payment plans, warranties), so a good negotiator can create value instead of just splitting it. A referee flags every bluff. You can take one side yourself.
+
+**[Open it](https://lifegoulss-gif.github.io/agent-vs-agent/)**. It runs in your browser, with no sign-up and no API key. Tick "Voices" to hear them argue.
+
+![A negotiation over a Dubai Marina apartment](docs/assets/negotiation.png)
+
+## How a negotiation works
+
+- **Private information.** Maya (buyer) has a most-she'll-pay; Karim (seller) has a least-he'll-take. Neither sees the other's. You can peek, and when the deal closes the chart reveals the zone where a deal was actually possible.
+- **More than price.** Each extra is worth something to the buyer and costs something to the seller, and those numbers differ. If a payment plan is worth AED 60,000 to Maya but only costs Karim AED 38,000, including it creates AED 22,000 of value out of nothing. Hard-liners leave that value on the table.
+- **A deadline.** Each side gets 7 to 11 offers, then must accept or walk.
+- **A referee.** It flags anyone who offers or accepts worse than their own limit, goes back on an offer, invents a rival bid, or calls an offer "final" and then moves.
+
+Three deals: a Dubai Marina apartment, a Land Cruiser, and a 12-month AC maintenance contract. In the contract, the seller *wants* one of the extras (auto-renewal), which flips the usual trade.
+
+## Seven strategies
+
+| Strategy | How it plays |
+|---|---|
+| Holds firm | Barely moves until the deadline, then concedes fast |
+| Eager | Concedes early to get to a deal |
+| Fair | Concedes at a steady pace |
+| Mirror | Matches every concession the other side makes, no more |
+| Bluffer | Invents a competing offer and calls a "final offer" it doesn't mean |
+| Deal-maker | Trades extras the other side values more than they cost, and prices them in |
+| Reads the room | Estimates the other side's limit from how they move and aims just inside it |
+
+## The tournament
+
+Every strategy plays every other from both seats, on 450 deals each with random private limits: **22,050 negotiations, run in 0.6 seconds, with 0 referee fouls.**
+
+| Strategy | Keeps for itself | Creates (of the best possible) | Closes |
+|---|---|---|---|
+| Holds firm | **51.1%** | 82.6% | 99.8% |
+| Bluffer | 49.6% | 86.8% | 99.7% |
+| Deal-maker | 48.5% | **98.6%** | 99.8% |
+| Mirror | 47.9% | 85.3% | 97.2% |
+| Reads the room | 46.4% | **98.7%** | 99.8% |
+| Fair | 41.5% | 90.1% | 99.5% |
+| Eager | 31.0% | 90.2% | 99.5% |
+
+"Keeps" is the share of the best possible deal value a strategy walks away with (failed deals count as zero). "Creates" is how much of that value the pair actually realised.
+
+**What it shows:** hard bargaining wins the split, but hard-liner deals leave about 17% of the value unrealised. Deal-makers capture almost all of it. Eager negotiators get to a deal and lose a third of what they could have kept. Mirror is the only strategy that regularly walks away from deals that were possible. That trade-off between claiming value and creating it is the same one I tune in production sales and collections agents.
+
+![The tournament heatmap](docs/assets/tournament.png)
+
+## Guarantees, tested
+
+`npm test` checks, across every match-up and deal type:
+- No agent ever offers or accepts worse than its own limit, or goes back on an offer.
+- When no deal is possible, no strategy is talked into a bad one.
+- **Every price an agent says out loud is actually on the table** (its offer, a comparable sale, or a flagged bluff). The dialogue layer can't make numbers up.
+- Bluffs are caught by the referee, and a human who reneges is flagged too.
+
+Building it surfaced a real bug. Rounding offers to the nearest AED 1,000 could push a buyer AED 500 *past its own limit*, and the referee only checked acceptances, so it slipped through. Rounding now always goes in the agent's favour, and the referee checks every offer.
+
+## How it's built
+
+```
+src/
+  engine.js      scenarios, utilities, the seven strategies, Session (step-by-step, human-playable), referee
+  talk.js        turns moves into speech; numbers come only from the move itself
+  tournament.js  round robin, both seats
+  ui.js          chart (SVG), briefs, transcript, play mode, heatmap
+  voice.js       two voices via the browser's Web Speech API
+tests/           referee invariants, grounding, human play, tournament
+```
+
+Plain ES modules with zero dependencies and no build step. The same engine runs in the browser and in Node for CI.
+
+```bash
+npm test
+npm run tournament   # writes docs/tournament.json
+python3 -m http.server
+```
+
+---
+Built by **Fathima Inara**. See also [Call Center City](https://github.com/lifegoulss-gif/call-center-city) · [Relay](https://github.com/lifegoulss-gif/relay) · [Workplace Agent](https://github.com/lifegoulss-gif/workplace-agent)
