@@ -218,12 +218,15 @@ function words(n) {
   if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? `-${UNITS[n % 10]}` : "");
   return `${UNITS[Math.floor(n / 100)]} hundred${n % 100 ? ` and ${words(n % 100)}` : ""}`;
 }
-/** 1,250,000 -> "one million, two hundred and fifty thousand"; 1,500,000 -> "one and a half million" */
+/** How people in Dubai say prices: 1,525,000 -> "one point five two five million"; 1,500,000 -> "one point five million";
+ *  275,000 -> "two hundred and seventy-five thousand". Spelled out in words so no voice can misread "1.525" as "1525". */
 export function spokenAmount(n) {
-  const m = Math.floor(n / 1e6), k = Math.round((n % 1e6) / 1000);
-  if (m && k === 500) return `${words(m)} and a half million`;
-  if (m && !k) return `${words(m)} million`;
-  if (m) return `${words(m)} million, ${words(k)} thousand`;
+  if (n >= 1e6) {
+    const [whole, dec] = (n / 1e6).toFixed(3).replace(/0+$/, "").replace(/\.$/, "").split(".");
+    const digits = dec ? ` point ${dec.split("").map((d) => (d === "0" ? "oh" : UNITS[+d])).join(" ")}` : "";
+    return `${words(+whole)}${digits} million`;
+  }
+  const k = Math.round(n / 1000);
   return `${words(k)} thousand`;
 }
 
