@@ -25,6 +25,10 @@ The dialogue follows how real negotiators behave, not a script:
 - **Real Dubai detail.** Cash buyer, Form F, the 10% deposit cheque, the 4% DLD fee, GCC-spec cars, RTA transfer at Tasjeel.
 - **No repeats.** No sentence is used twice in one negotiation, and a test enforces it.
 
+## How they talk
+
+The dialogue follows what negotiation research and Dubai practice say real negotiators do. Each side reacts to the other's move before making its own: it flinches at an anchor, repeats a small step back ("1.5? That's a very small step."), and thanks a real concession. Concessions are conditional ("If the payment plan is in, I can come up to…") and get smaller as a side nears its limit. Nobody bids against themselves ("I moved last time and you didn't"). Careful negotiators finish on a precise number. Every justification is concrete: cash buyer, the 4% DLD fee, Form F and the 10% deposit cheque, GCC spec, RTA transfer. No sentence is repeated within a negotiation, and a test enforces that.
+
 ## Seven strategies
 
 | Strategy | How it plays |
