@@ -1,7 +1,7 @@
 import { STRATEGIES, makeScenario, Session, utility, bestJointSurplus } from "./engine.js";
-import { line, thought, money, NAMES } from "./talk.js";
+import { line, thought, money, NAMES, forSpeech } from "./talk.js";
 import { tournament } from "./tournament.js";
-import { speak, hush, canSpeak } from "./voice.js";
+import { speak, hush, canSpeak, setKey, hasKey } from "./voice.js";
 
 const $ = (s) => document.querySelector(s);
 const NS = "http://www.w3.org/2000/svg";
@@ -19,7 +19,19 @@ for (const sel of ["#buyer-strategy", "#seller-strategy"]) {
 }
 $("#buyer-strategy").value = qs.get("buyer") || "dealmaker";
 $("#seller-strategy").value = qs.get("seller") || "bluffer";
-if (!canSpeak()) $("#voice").closest("label").hidden = true;
+let voiceOn = false;
+let mem = {};
+$("#voice").addEventListener("click", () => {
+  voiceOn = !voiceOn;
+  $("#voice").setAttribute("aria-pressed", voiceOn);
+  $("#voice").textContent = voiceOn ? (hasKey() ? "Voices on (natural)" : "Voices on") : "Turn on voices";
+  if (!voiceOn) hush(); else if (session?.done) start();
+});
+$("#key-form").addEventListener("submit", (e) => {
+  e.preventDefault(); setKey($("#key").value); $("#key").value = "";
+  $("#voice-note").textContent = hasKey() ? "Natural voices are on for this tab." : "Key cleared.";
+  if (voiceOn) $("#voice").textContent = "Voices on (natural)";
+});
 
 const dealKind = () => document.querySelector("input[name=deal]:checked").value;
 const mode = () => $("#mode").value;
@@ -33,6 +45,7 @@ function start() {
   thoughts.buyer = thoughts.seller = "";
   $("#deal-title").textContent = sc.title;
   $("#talk").innerHTML = "";
+  mem = {};
   $("#score").hidden = true;
   $("#go").textContent = "Restart";
   renderCards(); drawChart();
@@ -49,12 +62,12 @@ async function step(myRun) {
   await show(m, myRun);
   if (myRun !== run) return;
   if (session.done) return end();
-  timer = setTimeout(() => step(myRun), $("#voice").checked ? 250 : 1100);
+  timer = setTimeout(() => step(myRun), voiceOn ? 350 : 1600);
 }
 
 async function show(m, myRun) {
   const key = m.side === "buyer" ? session.B.key : session.S.key;
-  const text = line(m, sc, key);
+  const text = line(m, sc, key, mem);
   const li = document.createElement("li");
   li.className = `${m.side}${m.type !== "offer" ? " final-move" : ""}`;
   const flag = m.bluff || m.bluffNote;
@@ -65,7 +78,14 @@ async function show(m, myRun) {
   const th = thought(m, sc, key);
   if (th) { thoughts[m.side] = th; $(`#card-${m.side} .thinking p`).textContent = th; }
   drawChart();
-  if ($("#voice").checked && !m.human && myRun === run) await speak(text, m.side);
+  if (voiceOn && !m.human && myRun === run) {
+    li.classList.add("speaking");
+    await speak(forSpeech(text), m.side === "buyer" ? "f" : "m", m.side === "buyer" ? "A sharp, friendly buyer who knows the market." : "A confident, warm seller who wants a fair deal.");
+    li.classList.remove("speaking");
+  } else {
+    li.classList.add("speaking");
+    setTimeout(() => li.classList.remove("speaking"), 1400);
+  }
 }
 
 function end() {
@@ -286,7 +306,7 @@ document.querySelectorAll(".views button").forEach((b) => b.addEventListener("cl
 // ------------------------------------------------------------------------------------- wiring
 $("#setup").addEventListener("submit", (e) => { e.preventDefault(); start(); });
 $("#shuffle").addEventListener("click", () => { seed += 1; start(); });
-$("#setup").addEventListener("change", (e) => { if (e.target.id !== "voice") start(); });
+$("#setup").addEventListener("change", () => start());
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 start();
 if (qs.get("view") === "tournament") setView("tournament");

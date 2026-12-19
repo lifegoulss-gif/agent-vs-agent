@@ -2,7 +2,7 @@
 
 **Two AI negotiators, a buyer and a seller, each with a private limit, try to close one deal while you watch.** They bargain over price *and* extras (parking, furnishing, payment plans, warranties), so a good negotiator can create value instead of just splitting it. A referee flags every bluff. You can take one side yourself.
 
-**[Open it](https://lifegoulss-gif.github.io/agent-vs-agent/)**. It runs in your browser, with no sign-up and no API key. Tick "Voices" to hear them argue.
+**[Open it](https://lifegoulss-gif.github.io/agent-vs-agent/)**. It runs in your browser, with no sign-up and no API key. Press **Turn on voices** to hear them argue (free browser voices, or paste an OpenAI key for natural ones).
 
 ![A negotiation over a Dubai Marina apartment](docs/assets/negotiation.png)
 
@@ -14,6 +14,16 @@
 - **A referee.** It flags anyone who offers or accepts worse than their own limit, goes back on an offer, invents a rival bid, or calls an offer "final" and then moves.
 
 Three deals: a Dubai Marina apartment, a Land Cruiser, and a 12-month AC maintenance contract. In the contract, the seller *wants* one of the extras (auto-renewal), which flips the usual trade.
+
+## How they talk
+
+The dialogue follows how real negotiators behave, not a script:
+- **React first, then offer.** They flinch at a lowball ("How am I supposed to take 1.23 to the owners?"), repeat a tiny concession back ("1.5? That's a very small step."), and thank a real move.
+- **Nothing for free.** Concessions are conditional ("If the parking and the furniture are in, I can come up to 1.41").
+- **Don't bid against yourself.** If the other side didn't move: "I'm not going to bid against myself."
+- **Shrinking moves, then a precise number.** Smaller steps signal a limit, and the deal-makers' last offers are precise figures like AED 1,437,500.
+- **Real Dubai detail.** Cash buyer, Form F, the 10% deposit cheque, the 4% DLD fee, GCC-spec cars, RTA transfer at Tasjeel.
+- **No repeats.** No sentence is used twice in one negotiation, and a test enforces it.
 
 ## Seven strategies
 

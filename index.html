@@ -43,10 +43,19 @@
     <div class="actions">
       <button type="submit" class="go" id="go">Start</button>
       <button type="button" id="shuffle" title="Same strategies, different private limits">New limits</button>
-      <label class="check"><input type="checkbox" id="voice"> Voices</label>
+
     </div>
   </form>
 
+  <div class="voicebar">
+    <button type="button" id="voice" class="voice-btn" aria-pressed="false">Turn on voices</button>
+    <p id="voice-note">Hear Maya and Karim argue out loud. Browser voices are free. For natural, human-sounding voices, add an OpenAI key.</p>
+    <details class="natural">
+      <summary>Natural voices</summary>
+      <form id="key-form"><input id="key" type="password" placeholder="sk-…" autocomplete="off" aria-label="OpenAI API key"><button type="submit">Use</button></form>
+      <small>The key stays in this tab's memory and goes only to OpenAI. Nothing is saved.</small>
+    </details>
+  </div>
   <main class="table">
     <aside class="side buyer" id="card-buyer" aria-label="Buyer"></aside>
     <section class="centre">

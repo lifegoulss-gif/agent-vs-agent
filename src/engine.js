@@ -7,38 +7,41 @@ import { rng } from "./rng.js";
 export const DEALS = {
   apartment: {
     title: "2-bed apartment, Seafront Residences, Dubai Marina",
+    step: 5000,
     short: "Marina apartment",
     list: 1_450_000,
     comps: [1_380_000, 1_410_000, 1_475_000],
     terms: [
-      { id: "parking", short: "2nd parking space", label: "second parking space", b: 40_000, s: 22_000 },
-      { id: "furnished", short: "Furnished", label: "fully furnished", b: 55_000, s: 30_000 },
-      { id: "plan", short: "3-year payment plan", label: "3-year post-handover payment plan", b: 60_000, s: 38_000 },
-      { id: "fees", short: "Year-1 service fees", label: "first year's service charges", b: 16_000, s: 16_000 },
+      { id: "parking", say: "the second parking space", short: "2nd parking space", label: "second parking space", b: 40_000, s: 22_000 },
+      { id: "furnished", say: "the furniture", short: "Furnished", label: "fully furnished", b: 55_000, s: 30_000 },
+      { id: "plan", say: "the payment plan", short: "3-year payment plan", label: "3-year post-handover payment plan", b: 60_000, s: 38_000 },
+      { id: "fees", say: "the first year's service charges", short: "Year-1 service fees", label: "first year's service charges", b: 16_000, s: 16_000 },
     ],
   },
   car: {
     title: "2023 Land Cruiser GXR, 28,000 km",
+    step: 1000,
     short: "Land Cruiser",
     list: 285_000,
     comps: [268_000, 274_000, 289_000],
     terms: [
-      { id: "warranty", short: "Extended warranty", label: "2-year extended warranty", b: 9_000, s: 4_000 },
-      { id: "service", short: "Service package", label: "3-year service package", b: 6_000, s: 2_500 },
-      { id: "tint", short: "Ceramic and tint", label: "ceramic coating and tint", b: 3_000, s: 1_200 },
-      { id: "delivery", short: "Delivery this week", label: "delivery this week", b: 4_000, s: 1_000 },
+      { id: "warranty", say: "the extended warranty", short: "Extended warranty", label: "2-year extended warranty", b: 9_000, s: 4_000 },
+      { id: "service", say: "the service package", short: "Service package", label: "3-year service package", b: 6_000, s: 2_500 },
+      { id: "tint", say: "the ceramic coating", short: "Ceramic and tint", label: "ceramic coating and tint", b: 3_000, s: 1_200 },
+      { id: "delivery", say: "delivery this week", short: "Delivery this week", label: "delivery this week", b: 4_000, s: 1_000 },
     ],
   },
   supplier: {
     title: "12-month AC maintenance contract, 40 villas",
+    step: 5000,
     short: "AC maintenance contract",
     list: 480_000,
     comps: [445_000, 460_000, 505_000],
     terms: [
-      { id: "sla", short: "4-hour response", label: "4-hour emergency response", b: 45_000, s: 20_000 },
-      { id: "parts", short: "Spare parts", label: "spare parts included", b: 60_000, s: 42_000 },
-      { id: "net60", short: "60-day terms", label: "60-day payment terms", b: 18_000, s: 9_000 },
-      { id: "renew", short: "Auto-renewal", label: "automatic renewal", b: -10_000, s: -25_000 }, // the seller *wants* this one
+      { id: "sla", say: "the 4-hour response", short: "4-hour response", label: "4-hour emergency response", b: 45_000, s: 20_000 },
+      { id: "parts", say: "the spare parts", short: "Spare parts", label: "spare parts included", b: 60_000, s: 42_000 },
+      { id: "net60", say: "60-day payment terms", short: "60-day terms", label: "60-day payment terms", b: 18_000, s: 9_000 },
+      { id: "renew", say: "auto-renewal", short: "Auto-renewal", label: "automatic renewal", b: -10_000, s: -25_000 }, // the seller *wants* this one
     ],
   },
 };
@@ -60,7 +63,7 @@ export function makeScenario(kind = "apartment", seed = 1) {
   const jitter = (v, k = 0.25) => Math.round(v * (1 - k + r.next() * 2 * k) / 500) * 500;
   const terms = d.terms.map((t) => ({ ...t, b: jitter(t.b), s: jitter(t.s) }));
   return {
-    kind, seed, title: d.title, short: d.short, list: d.list, comps: d.comps, terms,
+    kind, seed, title: d.title, short: d.short, list: d.list, comps: d.comps, terms, step: d.step,
     buyerMax: Math.round(d.list * (0.86 + r.next() * 0.13) / 1000) * 1000, // most the buyer will pay for the bare deal
     sellerMin: Math.round(d.list * (0.84 + r.next() * 0.11) / 1000) * 1000, // least the seller will take for the bare deal
     rounds: r.int(7, 11), // offers each side can make before walking away
@@ -95,8 +98,9 @@ export class Negotiator {
     this.bluffed = false;
     const d = sc.list;
     // opening anchors: buyers open well under list, sellers at or a touch over it
-    this.open = side === "buyer" ? { price: round(d * (strategy === "firm" || strategy === "bluffer" ? 0.8 : 0.85)), terms: this.wishlist() }
-      : { price: round(d * (strategy === "firm" || strategy === "bluffer" ? 1.04 : 1.0)), terms: this.giveaways(0) };
+    const st = sc.step;
+    this.open = side === "buyer" ? { price: Math.floor(d * (strategy === "firm" || strategy === "bluffer" ? 0.8 : 0.85) / st) * st, terms: this.wishlist() }
+      : { price: Math.ceil(d * (strategy === "firm" || strategy === "bluffer" ? 1.04 : 1.0) / st) * st, terms: this.giveaways(0) };
     this.uMax = utility[side](sc, this.open);
   }
 
@@ -157,8 +161,11 @@ export class Negotiator {
     // a deal-making seller charges for extras it includes: buyers value them more than they cost, so share that gain
     const premium = this.side === "seller" && this.st.bundle === "logroll" ? 0.6 * Math.max(0, val(this.sc, terms, "s")) * (1 - x * 0.5) : 0;
     let price = this.side === "buyer" ? this.sc.buyerMax + val(this.sc, terms, "b") - tgt : this.sc.sellerMin + val(this.sc, terms, "s") + tgt + premium;
-    // round to the nearest thousand in my own favour, so rounding can never push me past my limit
-    price = this.side === "buyer" ? Math.floor(price / 1000) * 1000 : Math.ceil(price / 1000) * 1000;
+    // people quote round numbers; near the end, careful negotiators switch to a precise one ("it's exactly where my numbers stop")
+    const precise = (this.st.bundle === "logroll") && k >= this.sc.rounds - 2;
+    const step = precise ? 500 : this.sc.step;
+    // round in my own favour, so rounding can never push me past my limit
+    price = this.side === "buyer" ? Math.floor(price / step) * step : Math.ceil(price / step) * step;
     // never go backwards on price (reneging); the referee checks this too
     const prev = this.offers[this.offers.length - 1];
     if (prev && sameTerms(prev.terms, terms)) price = this.side === "buyer" ? Math.max(price, prev.price) : Math.min(price, prev.price);
@@ -243,9 +250,12 @@ export class Session {
     else if (res.type === "walk") mv = { side, type: "walk", k, human };
     else {
       me.offers.push(res.offer);
-      mv = { side, type: "offer", offer: res.offer, k, belief: human ? null : me.belief, human, prev: me.offers[me.offers.length - 2] || null, theirs: this.last };
+      const them = this.agent(side === "buyer" ? "seller" : "buyer");
+      const pp = me.offers[me.offers.length - 3];
+      mv = { side, type: "offer", offer: res.offer, k, belief: human ? null : me.belief, human, prev: me.offers[me.offers.length - 2] || null, theirs: this.last,
+        theirsPrev: them.offers[them.offers.length - 2] || null, myLastMove: pp ? Math.abs(me.offers[me.offers.length - 2].price - pp.price) : 0 };
       if (!human && me.st.bluff) {
-        if (k === 1) { mv.fakeRival = round(side === "buyer" ? res.offer.price * 0.97 : res.offer.price * 1.02); mv.bluffNote = `${cap(side)} claimed a rival offer that doesn't exist.`; }
+        if (k === 1) { mv.fakeRival = Math.round((side === "buyer" ? res.offer.price * 0.97 : res.offer.price * 1.02) / sc.step) * sc.step; mv.bluffNote = `${cap(side)} claimed a rival offer that doesn't exist.`; }
         if (k === Math.round(sc.rounds * 0.55)) { mv.final = true; me.saidFinal = { k, price: res.offer.price }; }
         else if (me.saidFinal && res.offer.price !== me.saidFinal.price && !me.calledOut) {
           me.calledOut = true;

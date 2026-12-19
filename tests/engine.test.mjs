@@ -39,14 +39,28 @@ test("bluffs are caught by the referee", () => {
 test("every line only quotes prices that are on the table", () => {
   for (let seed = 1; seed <= 20; seed++) {
     const sc = makeScenario("apartment", seed);
-    const r = negotiate(sc, "fair", "bluffer");
-    for (const m of r.moves.filter((x) => x.type === "offer")) {
-      const text = line(m, sc, m.side === "buyer" ? "fair" : "bluffer");
-      const quoted = [...text.matchAll(/AED ([\d.]+) million/g)].map((x) => Math.round(+x[1] * 1e6));
-      const allowed = new Set([m.offer.price, ...sc.comps, m.fakeRival].filter(Boolean));
-      for (const q of quoted) assert.ok([...allowed].some((a) => Math.abs(a - q) < 1000), `quoted ${q} not on the table: ${text}`);
+    for (const [b, sl] of [["fair", "bluffer"], ["mirror", "dealmaker"], ["analyst", "firm"]]) {
+      const r = negotiate(sc, b, sl);
+      const mem = {};
+      for (const m of r.moves) {
+        const text = line(m, sc, m.side === "buyer" ? b : sl, mem);
+        const quoted = [...text.matchAll(/AED ([\d.]+) million/g)].map((x) => Math.round(+x[1] * 1e6))
+          .concat([...text.matchAll(/AED ([\d,]{5,})/g)].map((x) => +x[1].replace(/,/g, "")))
+          .concat([...text.matchAll(/(?<![\d,])(\d\.\d{1,3})(?=[?.\s]|$)/g)].map((x) => Math.round(+x[1] * 1e6)));
+        const moved = [m.prev && m.offer && Math.abs(m.offer.price - m.prev.price), m.theirs && m.theirsPrev && Math.abs(m.theirs.price - m.theirsPrev.price)];
+        const allowed = [m.offer?.price, m.theirs?.price, m.prev?.price, ...sc.comps, m.fakeRival, ...moved].filter(Boolean);
+        for (const q of quoted) assert.ok(allowed.some((a) => Math.abs(a - q) < 1), `quoted ${q} not on the table: ${text}`);
+      }
     }
   }
+});
+
+test("nobody repeats the same line in one negotiation", () => {
+  const sc = makeScenario("apartment", 4);
+  const r = negotiate(sc, "fair", "fair");
+  const mem = {};
+  const lines = r.moves.map((m) => line(m, sc, "fair", mem));
+  assert.equal(new Set(lines).size, lines.length);
 });
 
 test("a human can play the buyer: offer, then accept", () => {
