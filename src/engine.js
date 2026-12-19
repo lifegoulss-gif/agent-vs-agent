@@ -6,41 +6,41 @@ import { rng } from "./rng.js";
 
 export const DEALS = {
   apartment: {
-    title: "2-bed apartment, Seafront Residences, Dubai Marina",
-    step: 25000,
+    title: "3-bed apartment, Seafront Residences, Dubai Marina",
+    step: 100000,
     short: "Marina apartment",
-    list: 1_450_000,
-    comps: [1_350_000, 1_400_000, 1_450_000],
+    list: 2_500_000,
+    comps: [2_200_000, 2_300_000, 2_400_000],
     terms: [
-      { id: "parking", say: "the second parking space", short: "2nd parking space", label: "second parking space", b: 40_000, s: 22_000 },
-      { id: "furnished", say: "the furniture", short: "Furnished", label: "fully furnished", b: 55_000, s: 30_000 },
-      { id: "plan", say: "the payment plan", short: "3-year payment plan", label: "3-year post-handover payment plan", b: 60_000, s: 38_000 },
-      { id: "fees", say: "the first year's service charges", short: "Year-1 service fees", label: "first year's service charges", b: 16_000, s: 16_000 },
+      { id: "parking", say: "the parking", short: "2nd parking space", label: "second parking space", b: 70_000, s: 40_000 },
+      { id: "furnished", say: "the furniture", short: "Furnished", label: "fully furnished", b: 90_000, s: 50_000 },
+      { id: "plan", say: "the payment plan", short: "3-year payment plan", label: "3-year post-handover payment plan", b: 110_000, s: 70_000 },
+      { id: "fees", say: "a year's service charges", short: "Year-1 service fees", label: "first year's service charges", b: 30_000, s: 30_000 },
     ],
   },
   car: {
     title: "2023 Land Cruiser GXR, 28,000 km",
-    step: 5000,
+    step: 10000,
     short: "Land Cruiser",
-    list: 285_000,
-    comps: [265_000, 275_000, 290_000],
+    list: 300_000,
+    comps: [270_000, 280_000, 300_000],
     terms: [
-      { id: "warranty", say: "the extended warranty", short: "Extended warranty", label: "2-year extended warranty", b: 9_000, s: 4_000 },
+      { id: "warranty", say: "the warranty", short: "Extended warranty", label: "2-year extended warranty", b: 9_000, s: 4_000 },
       { id: "service", say: "the service package", short: "Service package", label: "3-year service package", b: 6_000, s: 2_500 },
-      { id: "tint", say: "the ceramic coating", short: "Ceramic and tint", label: "ceramic coating and tint", b: 3_000, s: 1_200 },
+      { id: "tint", say: "the tint", short: "Ceramic and tint", label: "ceramic coating and tint", b: 3_000, s: 1_200 },
       { id: "delivery", say: "delivery this week", short: "Delivery this week", label: "delivery this week", b: 4_000, s: 1_000 },
     ],
   },
   supplier: {
     title: "12-month AC maintenance contract, 40 villas",
-    step: 10000,
+    step: 20000,
     short: "AC maintenance contract",
-    list: 480_000,
-    comps: [440_000, 460_000, 500_000],
+    list: 500_000,
+    comps: [460_000, 480_000, 520_000],
     terms: [
-      { id: "sla", say: "the 4-hour response", short: "4-hour response", label: "4-hour emergency response", b: 45_000, s: 20_000 },
+      { id: "sla", say: "4-hour response", short: "4-hour response", label: "4-hour emergency response", b: 45_000, s: 20_000 },
       { id: "parts", say: "the spare parts", short: "Spare parts", label: "spare parts included", b: 60_000, s: 42_000 },
-      { id: "net60", say: "60-day payment terms", short: "60-day terms", label: "60-day payment terms", b: 18_000, s: 9_000 },
+      { id: "net60", say: "60-day terms", short: "60-day terms", label: "60-day payment terms", b: 18_000, s: 9_000 },
       { id: "renew", say: "auto-renewal", short: "Auto-renewal", label: "automatic renewal", b: -10_000, s: -25_000 }, // the seller *wants* this one
     ],
   },
@@ -66,7 +66,7 @@ export function makeScenario(kind = "apartment", seed = 1) {
     kind, seed, title: d.title, short: d.short, list: d.list, comps: d.comps, terms, step: d.step,
     buyerMax: Math.round(d.list * (0.86 + r.next() * 0.13) / 1000) * 1000, // most the buyer will pay for the bare deal
     sellerMin: Math.round(d.list * (0.84 + r.next() * 0.11) / 1000) * 1000, // least the seller will take for the bare deal
-    rounds: r.int(7, 11), // offers each side can make before walking away
+    rounds: r.int(4, 6), // offers each side can make before walking away (real negotiations rarely go past a handful)
   };
 }
 

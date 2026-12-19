@@ -62,7 +62,7 @@ async function step(myRun) {
   await show(m, myRun);
   if (myRun !== run) return;
   if (session.done) return end();
-  timer = setTimeout(() => step(myRun), voiceOn ? 350 : 1600);
+  timer = setTimeout(() => step(myRun), voiceOn ? 120 : 1500);
 }
 
 async function show(m, myRun) {

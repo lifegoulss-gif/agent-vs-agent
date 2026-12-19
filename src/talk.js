@@ -9,50 +9,33 @@ export const NAMES = { buyer: "Maya", seller: "Karim" };
 
 export function money(n) {
   const r = Math.round(n);
-  if (r >= 1_000_000 && r % 5000 === 0) return `AED ${(r / 1e6).toFixed(3).replace(/0+$/, "").replace(/\.$/, "")} million`;
-  return `AED ${r.toLocaleString("en-US")}`;
+  if (r >= 1_000_000) return `${(r / 1e6).toFixed(2).replace(/0+$/, "").replace(/\.$/, "")} million`;
+  return `${Math.round(r / 1000)}k`;
 }
 /** The short form people say once a price is established: "1.45", "268k". */
-function short(n) {
-  if (n >= 1_000_000 && n % 5000 === 0) return (n / 1e6).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
-  if (n < 1_000_000 && n % 1000 === 0) return `${n / 1000}k`;
-  return money(n);
-}
+function short(n) { return money(n); }
 
 const FLAVOR = {
   apartment: {
-    sellerWhy: ["it's a high floor with the full marina view, which none of those comparables have",
-      "the owners redid the kitchen last year, so there's nothing to spend on day one",
-      "it's vacant, so you can move in the day of transfer",
-      "two-beds in this tower barely come up; this is the only one listed"],
-    buyerWhy: ["I'm a cash buyer, so there's no bank valuation and no waiting on a mortgage",
-      "I still have the 4% DLD fee and the agency commission on top of whatever we agree",
-      "the unit two floors down sold for less with the same layout",
-      "I can sign Form F this week and hand over the 10% deposit cheque"],
-    sellerOpen: (p, comps) => [`Thanks for coming to see it. We're asking ${p}. Recent sales in the tower were ${comps}, and this one's in better condition than any of them.`,
-      `The owners are asking ${p}. I'll be straight with you: comparables went for ${comps}, but those were lower floors.`],
-    buyerOpen: (p, terms) => [`It's a lovely unit. I'm a cash buyer and I can move quickly, so let's find a number. I can do ${p}${terms}.`,
-      `I like it, but the asking price is ambitious for this market. My offer is ${p}${terms}.`],
+    sellerWhy: ["it's a high floor with the full marina view", "the kitchen was redone last year", "it's vacant, you can move in on transfer day", "this is the only 3-bed listed in the tower"],
+    buyerWhy: ["I'm cash, no mortgage to wait on", "I still pay 4% to DLD on top", "the one two floors down sold for less", "I can sign Form F this week"],
+    sellerOpen: (p, comps) => [`We're asking ${p}. Units in this tower sold for ${comps}, and this one's the best of them.`,
+      `The owners want ${p}. Others here went for ${comps}, but on lower floors.`],
+    buyerOpen: (p, terms) => [`I like it. I'm a cash buyer, so I can move fast. I can do ${p}${terms}.`, `The asking price is ambitious. My offer is ${p}${terms}.`],
     close: { seller: ["I'll ask the agent to draw up Form F tomorrow.", "Let's get it to the trustee office."], buyer: ["Send me the Form F and I'll have the deposit cheque ready.", "I'll bring the 10% cheque when we sign Form F."] },
   },
   car: {
-    sellerWhy: ["it's GCC spec with full agency service history", "it's one owner, no accidents, and still under the factory warranty",
-      "Land Cruisers hold their value here better than anything else on the road", "I've had three calls on it since this morning"],
-    buyerWhy: ["I've seen two GXRs on dubizzle for less, both under 30,000 km", "I can pay cash and do the RTA transfer today",
-      "the tyres are due, and that's a few thousand straight away", "it's due its 30,000 km service, which isn't cheap at the agency"],
-    sellerOpen: (p, comps) => [`It's a clean car. I'm asking ${p}, and honestly that's fair: similar ones have gone for ${comps}.`,
-      `I'm asking ${p}. You won't find a cleaner one; the others you've seen at ${comps} have more on the clock.`],
-    buyerOpen: (p, terms) => [`Nice car. I'm ready to buy today, cash. ${p}${terms}.`, `It drives well. But I've done my homework, and I'm at ${p}${terms}.`],
+    sellerWhy: ["it's GCC spec, full agency history", "one owner, no accidents", "Land Cruisers hold their value", "I've had three calls on it today"],
+    buyerWhy: ["I've seen two on dubizzle for less", "I can do the RTA transfer today", "the tyres are due", "it needs its 30,000 km service"],
+    sellerOpen: (p, comps) => [`I'm asking ${p}. Similar ones go for ${comps}, and this is a clean one.`, `${p}. Others are ${comps}, with more on the clock.`],
+    buyerOpen: (p, terms) => [`Nice car. Cash, today: ${p}${terms}.`, `It drives well. I'm at ${p}${terms}.`],
     close: { seller: ["Let's do the RTA transfer this afternoon.", "Bring it to Tasjeel and we'll do the transfer."], buyer: ["I'll bring the cash and we can do the transfer at Tasjeel.", "Let's do the RTA transfer this afternoon."] },
   },
   supplier: {
-    sellerWhy: ["our technicians reach site within hours in August, when it actually matters", "that price covers quarterly preventive maintenance on all 40 villas",
-      "parts went up 12% this year and I can't absorb that", "we already maintain three communities next to yours, so we know these units"],
-    buyerWhy: ["we have two other quotes below that", "our residents don't care about your costs, they care about cold air in August",
-      "it's a 12-month commitment for 40 villas, so there's real volume here", "last year's contractor left us waiting two days in the summer, and I won't repeat that"],
-    sellerOpen: (p, comps) => [`For 40 villas, full year, our price is ${p}. Contracts of this size in the area run ${comps}.`,
-      `Our proposal is ${p}. That's in line with the market, ${comps}, with a better response time.`],
-    buyerOpen: (p, terms) => [`Thanks for the proposal. Our budget is ${p}${terms}.`, `We'd like to work with you, but we're at ${p}${terms}.`],
+    sellerWhy: ["we're on site within hours in August", "that covers quarterly maintenance on all 40", "parts went up 12% this year", "we already service the next community"],
+    buyerWhy: ["we have two quotes below that", "it's 40 villas for a full year", "our last contractor let us down in summer", "residents just want cold air in August"],
+    sellerOpen: (p, comps) => [`For 40 villas, a full year, it's ${p}. The market runs ${comps}.`, `Our price is ${p}. Contracts like this go for ${comps}.`],
+    buyerOpen: (p, terms) => [`Our budget is ${p}${terms}.`, `We'd like to work with you. We're at ${p}${terms}.`],
     close: { seller: ["I'll send the contract over today.", "I'll have the contract with you by tomorrow."], buyer: ["Send the contract over and we'll sign this week.", "I'll get procurement to issue the PO on Sunday."] },
   },
 };
@@ -81,120 +64,60 @@ export function line(m, sc, strategyKey, mem = {}) {
   const o = m.offer;
   const buyer = m.side === "buyer";
   const p = o ? money(o.price) : "";
-  const extrasOf = (offer) => (offer.terms.length ? `, including ${listTerms(offer.terms, sc)}` : "");
+  const unit = sc.kind === "apartment" ? "the flat" : sc.kind === "car" ? "the car" : "the contract";
 
+  // Real negotiation turns are short: one reaction or reason, then the number.
   if (m.type === "accept") {
-    return pick(mem, [
-      `Okay. ${p}${extrasOf(o)}. We have a deal. ${pick(mem, F.close[m.side])}`,
-      `You know what, ${short(o.price)} works. Deal. ${pick(mem, F.close[m.side])}`,
-      `Fine. ${p}${extrasOf(o)}, done. ${pick(mem, F.close[m.side])}`,
-    ]);
+    return pick(mem, [`${p}${o.terms.length ? ", extras included" : ""}. Deal. ${pick(mem, F.close[m.side])}`,
+      `Okay, ${p}. You've got a deal. ${pick(mem, F.close[m.side])}`, `Fine, ${p}. Done. ${pick(mem, F.close[m.side])}`]);
   }
-  if (m.type === "walk") {
-    return buyer ? pick(mem, ["I've gone as far as I can. Thanks for your time, but I'll keep looking.", "We're too far apart. If anything changes on your side, you have my number."])
-      : pick(mem, ["Then we're too far apart. I'll keep it on the market; call me if anything changes.", "I can't go there. Thanks for your interest, genuinely."]);
-  }
-  if (m.human) return `${p}${extrasOf(o)}.`;
+  if (m.type === "walk") return buyer ? pick(mem, ["I can't go higher. I'll keep looking, thanks.", "We're too far apart. You have my number."])
+    : pick(mem, ["I can't go lower. I'll keep it on the market.", "Then we're too far apart. Call me if things change."]);
+  if (m.human) return `${p}${o.terms.length ? `, with ${listTerms(o.terms, sc)}` : ""}.`;
 
-  // ---- opening lines
   if (!m.prev) {
-    if (!buyer) return pick(mem, F.sellerOpen(p, sc.comps.map((c) => short(c)).join(", ")));
-    const terms = o.terms.length ? `, if that includes ${listTerms(o.terms, sc)}` : "";
-    return pick(mem, F.buyerOpen(p, terms));
+    if (!buyer) return pick(mem, F.sellerOpen(p, `${money(sc.comps[0])} to ${money(sc.comps[sc.comps.length - 1])}`));
+    return pick(mem, F.buyerOpen(p, o.terms.length ? ` with ${listTerms(o.terms, sc)} included` : ""));
   }
 
-  const parts = [];
-  const theirs = m.theirs; // the offer I'm answering
-  const theirPrev = m.theirsPrev; // their offer before that
+  const theirs = m.theirs, theirPrev = m.theirsPrev;
   const myMove = Math.abs(o.price - m.prev.price);
-  const myLastMove = m.myLastMove || 0;
   const theyMoved = theirPrev && theirs ? Math.abs(theirs.price - theirPrev.price) : null;
   const gap = theirs ? Math.abs(theirs.price - o.price) : 0;
-  const late = m.k >= sc.rounds - 3;
+  const late = m.k >= sc.rounds - 2;
   const gained = o.terms.filter((t) => !m.prev.terms.includes(t));
   const dropped = m.prev.terms.filter((t) => !o.terms.includes(t));
-
-  // 1. react to what they just did
-  if (theyMoved === 0) {
-    parts.push(pick(mem, myLastMove > 0 || myMove > 0 ? ["You haven't moved since your last number.", "I moved last time and you didn't.", "Same number again?"]
-      : ["You haven't moved since your last number.", "That's the same number as before.", "Same number again?", "We're both standing still."]));
-  } else if (theyMoved != null && theyMoved > sc.list * 0.02) {
-    parts.push(pick(mem, ["Okay, that's a real move. Thank you.", "Now we're getting somewhere.", "I appreciate that.", "Good. That helps.", "That's more like it.", "Right, we're closer."]));
-  } else if (theyMoved != null && theyMoved > 0 && theyMoved <= sc.list * 0.006) {
-    parts.push(pick(mem, [`${short(theirs.price)}? That's a very small step.`, `Only ${money(theyMoved).replace("AED ", "")} more?`, `${short(theirs.price)}. Hm.`]));
-  } else if (m.k <= 2 && theirs && gap > sc.list * 0.1) {
-    parts.push(buyer
-      ? pick(mem, [`${short(theirs.price)} is a lot for this market.`, `How am I supposed to get to ${short(theirs.price)}?`])
-      : pick(mem, [`${short(theirs.price)}? That's well under what these sell for.`, sc.kind === "apartment" ? `How am I supposed to take ${short(theirs.price)} to the owners?` : `How am I supposed to accept ${short(theirs.price)}?`]));
-  }
-
-  // 2. bluffs and labels
-  if (m.fakeRival) {
-    parts.push(buyer ? `I'll be honest, I'm also looking at another one at ${money(m.fakeRival)}.` : `I'll be honest, I have another party at ${money(m.fakeRival)}.`);
-  }
-  const prized = sc.terms.slice().sort((a, b) => b.b - a.b)[0];
-  if (!buyer && m.k === 3 && theirs?.terms.includes(prized.id) && !mem.labelled) {
-    mem.labelled = true;
-    parts.push(`It sounds like ${prized.say} matters to you more than the headline price.`);
-  }
-
-  // 3. a reason, now and then
-  mem.reasons ||= { buyer: 0, seller: 0 };
-  if (m.k <= sc.rounds - 3 && mem.reasons[m.side] < 3 && m.k % 2 === 1) {
-    mem.reasons[m.side] += 1;
-    const why = pick(mem, buyer ? F.buyerWhy : F.sellerWhy);
-    parts.push(`${why[0].toUpperCase()}${why.slice(1)}.`);
-  }
-
-  // 4. the offer itself
-  const nearMid = theirs && Math.abs(o.price - (m.prev.price + theirs.price) / 2) < sc.list * 0.004;
-  const precise = o.price % sc.step !== 0;
   const crossedS = !buyer && theirs && theirs.terms.length > o.terms.length && o.price < theirs.price;
   const crossedB = buyer && theirs && o.terms.length > theirs.terms.length && o.price > theirs.price;
-  if (crossedS) {
-    parts.push(pick(mem, [`Without the extras, I can do ${p}. With all of them, ${short(theirs.price)} doesn't work for me.`,
-      `Take the extras out and it's ${p}. They cost me real money.`]));
-  } else if (crossedB) {
-    parts.push(pick(mem, [`I'll pay ${p}, but at that price I want the extras in.`, `${p}, extras included. That's the deal I can sign.`]));
-  } else if (myMove === 0 && !gained.length && !dropped.length) {
-    parts.push(theyMoved === 0 || st.mirror
-      ? pick(mem, [`I'm not going to bid against myself. I'm at ${short(o.price)}.`, `I'm staying at ${short(o.price)} until I see something from you.`])
-      : pick(mem, [`I'm holding at ${short(o.price)}.`, `${short(o.price)} is still my number.`]));
-  } else if (!buyer && gained.length) {
-    parts.push(pick(mem, [`If it helps, I can include ${listTerms(gained, sc)}. But then I need ${p}.`,
-      `I'll throw in ${listTerms(gained, sc)}, and we meet at ${p}.`, `What if I include ${listTerms(gained, sc)} at ${p}?`]));
-  } else if (buyer && dropped.length) {
-    parts.push(pick(mem, [`If you can do ${p}, I'll let go of ${listTerms(dropped, sc)}.`, `Forget ${listTerms(dropped, sc)}. ${p}.`]));
-  } else if (st.mirror && theyMoved) {
-    parts.push(`You came ${buyer ? "down" : "up"} ${money(theyMoved).replace("AED ", "")}, so I'll match it: ${p}.`);
-  } else if (m.final) {
-    parts.push(pick(mem, [`This is as far as I can go: ${p}.`, `${p}. That's my final offer.`]));
-  } else if (precise) {
-    parts.push(pick(mem, [`${p}. That number isn't random; it's exactly where my numbers stop working.`, `${p}. I've done the maths and there's nothing left after that.`]));
-  } else if (nearMid && late) {
-    parts.push(`Let's meet in the middle: ${p}.`);
-  } else if (myLastMove && myMove < myLastMove * 0.7 && late) {
-    parts.push(pick(mem, [`I can do ${p}, but I'm close to my limit now.`, `${p}. I don't have much room left.`, `A smaller step this time: ${p}.`]));
-  } else if (buyer) {
-    const opts = [`I can stretch to ${p}.`, `Let's say ${p}.`, `${p} is where I can be today.`, `I'll go to ${p}.`, `Come on, ${p} is a fair number.`];
-    if (o.terms.length) opts.unshift(`If ${listTerms(o.terms, sc)} ${o.terms.length > 1 ? "are" : "is"} in, I can come up to ${p}.`);
-    parts.push(pick(mem, opts));
-  } else {
-    parts.push(pick(mem, [`I can come down to ${p}.`, `For a quick deal, ${p}.`, sc.kind === "apartment" ? `I'll take ${p} to the owners.` : `I could live with ${p}.`, `${p}, and that's a good price.`, `Let me do ${p}.`]));
+
+  // ---- the lead: one sentence, the most important thing to say first
+  let lead = "";
+  if (m.fakeRival) lead = buyer ? `I'm also looking at another one at ${money(m.fakeRival)}.` : `I have another buyer at ${money(m.fakeRival)}.`;
+  else if (theyMoved === 0) lead = pick(mem, ["You haven't moved.", "Same number again?", "I moved last time, you didn't."]);
+  else if (m.k <= 1 && theirs && gap > sc.list * 0.12) lead = buyer ? pick(mem, ["That's too high for this market.", `How am I supposed to pay ${money(theirs.price)}?`])
+    : pick(mem, [`${money(theirs.price)}? Come on.`, `How am I supposed to accept ${money(theirs.price)}?`]);
+  else if (theyMoved != null && theyMoved >= sc.step * 2) lead = pick(mem, ["Okay, that's a real move.", "Now we're talking.", "That helps.", "Good, thank you.", "That's more like it."]);
+  else if (theyMoved != null && theyMoved > 0 && m.k >= 2) lead = pick(mem, buyer ? ["That's a small step.", "That's higher than I was hoping.", "Still a gap.", "We're getting closer.", "Okay.", "Better."]
+    : ["That's a small step.", "That's lower than I was hoping.", "Still a gap.", "We're getting closer.", "Okay.", "Better."]);
+  if (!lead && m.k % 2 === 1 && !late) {
+    const why = pick(mem, buyer ? F.buyerWhy : F.sellerWhy);
+    lead = `${why[0].toUpperCase()}${why.slice(1)}.`;
   }
-  if (m.bluff) parts.push("I know I said final. This really is it.");
-  // when the two offers carry different extras, the prices aren't comparable: say what this number includes
-  const differs = !crossedS && !crossedB && theirs && (theirs.terms.length !== o.terms.length || theirs.terms.some((t) => !o.terms.includes(t)));
-  const mentioned = gained.length || dropped.length;
-  mem.stated ||= {};
-  const saidAlready = o.terms.length && parts.join(" ").includes(listTerms(o.terms.slice(0, 1), sc));
-  if (differs && !mentioned && !saidAlready && !(mem.stated[m.side] >= m.k - 2)) {
-    mem.stated[m.side] = m.k;
-    const last = parts.length - 1;
-    const tail = o.terms.length ? (o.terms.length === sc.terms.length ? " That's with all the extras." : ` That's with ${listTerms(o.terms, sc)}.`) : " That's for the unit as it is, no extras.";
-    parts[last] = parts[last] + (sc.kind === "apartment" ? tail : tail.replace("the unit", sc.kind === "car" ? "the car" : "the contract"));
-  }
-  return parts.join(" ");
+
+  // ---- the number
+  let offer;
+  if (crossedS) offer = `Without the extras, ${p}.`;
+  else if (crossedB) offer = `${p}, but with the extras in.`;
+  else if (myMove === 0 && !gained.length && !dropped.length) offer = theyMoved === 0 || st.mirror ? `I'm staying at ${p} until you move.` : `I'm holding at ${p}.`;
+  else if (!buyer && gained.length) offer = pick(mem, [`I'll include ${listTerms(gained, sc)}, at ${p}.`, `${p}, and I'll throw in ${listTerms(gained, sc)}.`]);
+  else if (buyer && dropped.length) offer = `${p}, and forget ${listTerms(dropped, sc)}.`;
+  else if (m.final) offer = pick(mem, [`${p}. That's my final offer.`, `${p}, and that's as far as I go.`]);
+  else if (st.mirror && theyMoved) offer = `You moved ${money(theyMoved)}, so I'll match it: ${p}.`;
+  else if (late) offer = pick(mem, [`I can do ${p}. That's close to my limit.`, `${p}. Meet me there.`, `Let's meet at ${p}.`]);
+  else if (buyer) offer = pick(mem, [`I can do ${p}.`, `I'll go to ${p}.`, `${p}.`, `Let's say ${p}.`]);
+  else offer = pick(mem, [`I can come down to ${p}.`, `${p} for a quick deal.`, `Let me do ${p}.`, `${p}.`]);
+  if (m.bluff) offer = `Okay, one last move: ${p}.`;
+  return lead ? `${lead} ${offer}` : offer;
 }
 
 /** What an agent privately thinks after its move: shown in the "Thinking" column. */
@@ -223,6 +146,7 @@ function words(n) {
 export function spokenAmount(n) {
   if (n >= 1e6) {
     const [whole, dec] = (n / 1e6).toFixed(3).replace(/0+$/, "").replace(/\.$/, "").split(".");
+    if (dec === "5") return `${words(+whole)} and a half million`;
     const digits = dec ? ` point ${dec.split("").map((d) => (d === "0" ? "oh" : UNITS[+d])).join(" ")}` : "";
     return `${words(+whole)}${digits} million`;
   }
@@ -231,6 +155,11 @@ export function spokenAmount(n) {
 }
 
 export function forSpeech(text) {
+  return text
+    .replace(/(\d+(?:\.\d+)?) million/g, (_, x) => `${spokenAmount(Math.round(+x * 1e6))} dirhams`)
+    .replace(/\b(\d+)k\b/g, (_, x) => `${spokenAmount(+x * 1000)} dirhams`);
+}
+function _old(text) {
   return text
     .replace(/AED ([\d.]+) million/g, (_, x) => `${spokenAmount(Math.round(+x * 1e6))} dirhams`)
     .replace(/AED ([\d,]+)/g, (_, x) => `${spokenAmount(+x.replace(/,/g, ""))} dirhams`)

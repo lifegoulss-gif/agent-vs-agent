@@ -37,21 +37,28 @@ test("bluffs are caught by the referee", () => {
 });
 
 test("every line only quotes prices that are on the table", () => {
-  for (let seed = 1; seed <= 20; seed++) {
-    const sc = makeScenario("apartment", seed);
+  for (let seed = 1; seed <= 20; seed++) for (const k of kinds) {
+    const sc = makeScenario(k, seed);
     for (const [b, sl] of [["fair", "bluffer"], ["mirror", "dealmaker"], ["analyst", "firm"]]) {
       const r = negotiate(sc, b, sl);
       const mem = {};
       for (const m of r.moves) {
         const text = line(m, sc, m.side === "buyer" ? b : sl, mem);
-        const quoted = [...text.matchAll(/AED ([\d.]+) million/g)].map((x) => Math.round(+x[1] * 1e6))
-          .concat([...text.matchAll(/AED ([\d,]{5,})/g)].map((x) => +x[1].replace(/,/g, "")))
-          .concat([...text.matchAll(/(?<![\d,])(\d\.\d{1,3})(?=[?.\s]|$)/g)].map((x) => Math.round(+x[1] * 1e6)));
+        const quoted = [...text.matchAll(/(\d+(?:\.\d+)?) million/g)].map((x) => Math.round(+x[1] * 1e6))
+          .concat([...text.matchAll(/\b(\d+)k\b/g)].map((x) => +x[1] * 1000));
         const moved = [m.prev && m.offer && Math.abs(m.offer.price - m.prev.price), m.theirs && m.theirsPrev && Math.abs(m.theirs.price - m.theirsPrev.price)];
         const allowed = [m.offer?.price, m.theirs?.price, m.prev?.price, ...sc.comps, m.fakeRival, ...moved].filter(Boolean);
-        for (const q of quoted) assert.ok(allowed.some((a) => Math.abs(a - q) < 1), `quoted ${q} not on the table: ${text}`);
+        for (const q of quoted) assert.ok(allowed.some((a) => Math.abs(a - q) < 1000), `quoted ${q} not on the table: ${text}`);
       }
     }
+  }
+});
+
+test("turns are short, like real negotiators", () => {
+  for (let seed = 1; seed <= 30; seed++) for (const k of kinds) {
+    const sc = makeScenario(k, seed); const r = negotiate(sc, "dealmaker", "bluffer"); const mem = {};
+    for (const m of r.moves.slice(2)) assert.ok(line(m, sc, m.side === "buyer" ? "dealmaker" : "bluffer", mem).split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length <= 3);
+    assert.ok(r.moves.length <= 13);
   }
 });
 

@@ -10,10 +10,10 @@
 
 - **Private information.** Maya (buyer) has a most-she'll-pay; Karim (seller) has a least-he'll-take. Neither sees the other's. You can peek, and when the deal closes the chart reveals the zone where a deal was actually possible.
 - **More than price.** Each extra is worth something to the buyer and costs something to the seller, and those numbers differ. If a payment plan is worth AED 60,000 to Maya but only costs Karim AED 38,000, including it creates AED 22,000 of value out of nothing. Hard-liners leave that value on the table.
-- **A deadline.** Each side gets 7 to 11 offers, then must accept or walk.
+- **A deadline.** Each side gets 4 to 6 offers, then must accept or walk. In real recorded negotiations, a deal is usually done in a handful of exchanges.
 - **A referee.** It flags anyone who offers or accepts worse than their own limit, goes back on an offer, invents a rival bid, or calls an offer "final" and then moves.
 
-Three deals: a Dubai Marina apartment, a Land Cruiser, and a 12-month AC maintenance contract. In the contract, the seller *wants* one of the extras (auto-renewal), which flips the usual trade.
+Three deals: a AED 2.5 million Dubai Marina apartment, a Land Cruiser, and a 12-month AC maintenance contract. Prices move in round steps (100k on the apartment), because that's how people actually quote. In the contract, the seller *wants* one of the extras (auto-renewal), which flips the usual trade.
 
 ## How they talk
 
@@ -27,7 +27,7 @@ The dialogue follows how real negotiators behave, not a script:
 
 ## How they talk
 
-The dialogue follows what negotiation research and Dubai practice say real negotiators do. Each side reacts to the other's move before making its own: it flinches at an anchor, repeats a small step back ("1.5? That's a very small step."), and thanks a real concession. Concessions are conditional ("If the payment plan is in, I can come up to…") and get smaller as a side nears its limit. Nobody bids against themselves ("I moved last time and you didn't"). Careful negotiators finish on a precise number. Every justification is concrete: cash buyer, the 4% DLD fee, Form F and the 10% deposit cheque, GCC spec, RTA transfer. No sentence is repeated within a negotiation, and a test enforces that.
+The dialogue follows what negotiation research and Dubai practice say real negotiators do. Each turn is short, like in recorded negotiations: one reaction or reason, then a number ("That's a small step. Let's meet at 2.4 million."). Each side reacts to the other's move before making its own: it flinches at an anchor and thanks a real concession. Concessions are conditional ("If the payment plan is in, I can come up to…") and get smaller as a side nears its limit. Nobody bids against themselves ("I moved last time and you didn't"). Every justification is concrete: cash buyer, the 4% DLD fee, Form F and the 10% deposit cheque, GCC spec, RTA transfer. No sentence is repeated within a negotiation, and a test enforces that.
 
 ## Seven strategies
 
@@ -47,17 +47,17 @@ Every strategy plays every other from both seats, on 450 deals each with random 
 
 | Strategy | Keeps for itself | Creates (of the best possible) | Closes |
 |---|---|---|---|
-| Holds firm | **51.1%** | 82.6% | 99.8% |
-| Bluffer | 49.6% | 86.8% | 99.7% |
-| Deal-maker | 48.5% | **98.6%** | 99.8% |
-| Mirror | 47.9% | 85.3% | 97.2% |
-| Reads the room | 46.4% | **98.7%** | 99.8% |
-| Fair | 41.5% | 90.1% | 99.5% |
-| Eager | 31.0% | 90.2% | 99.5% |
+| Deal-maker | 44.9% | 91.5% | 94.4% |
+| Reads the room | 42.4% | 92% | 94.4% |
+| Bluffer | 42.2% | 74.3% | 93.8% |
+| Mirror | 42.1% | 74.5% | 92.3% |
+| Holds firm | 40.7% | 72.1% | 93.8% |
+| Fair | 39.8% | 80.8% | 93.8% |
+| Eager | 31.1% | 81.1% | 93.8% |
 
 "Keeps" is the share of the best possible deal value a strategy walks away with (failed deals count as zero). "Creates" is how much of that value the pair actually realised.
 
-**What it shows:** hard bargaining wins the split, but hard-liner deals leave about 17% of the value unrealised. Deal-makers capture almost all of it. Eager negotiators get to a deal and lose a third of what they could have kept. Mirror is the only strategy that regularly walks away from deals that were possible. That trade-off between claiming value and creating it is the same one I tune in production sales and collections agents.
+**What it shows:** with a realistic deadline (4 to 6 offers each), trading extras wins: Deal-makers keep the most *and* create the most value. Hard-liners leave over a quarter of the value unrealised and run out of time. Eager negotiators lose about a third of what they could have kept. Mirror walks away from more possible deals than anyone. That trade-off between claiming value and creating it is the same one I tune in production sales and collections agents.
 
 ![The tournament heatmap](docs/assets/tournament.png)
 
